@@ -171,4 +171,4 @@ private void initMedia() {
 ```
 
 ## 4.开始播放
-**mPreparedListener**中收到onPrepared回调后，即可开始播放视频
+**mPreparedListener**中收到onPrepared回调后，调用mPlayer.start() 即可开始播放视频
