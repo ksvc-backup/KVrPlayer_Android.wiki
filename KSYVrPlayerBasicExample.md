@@ -14,6 +14,22 @@ public class TestVideoActivity extends Activity {
     private MDVRLibrary mVRLibrary;
     protected KSYMediaPlayer mPlayer;
 
+    private IMediaPlayer.OnPreparedListener mPreparedListener = new IMediaPlayer.OnPreparedListener(){
+        @Override
+        public void onPrepared(IMediaPlayer mp) {
+            cancelBusy();
+            mStatus = STATUS_PREPARED;
+            mPlayer.start();
+
+        }
+    };
+    private IMediaPlayer.OnInfoListener mInfoListener = new IMediaPlayer.OnInfoListener(){
+        @Override
+        public boolean onInfo(IMediaPlayer iMediaPlayer, int i, int i1) {
+            return false;
+        }
+    };
+
     @Override
     protected void onResume() {
         super.onResume();
@@ -35,6 +51,39 @@ public class TestVideoActivity extends Activity {
         super.onDestroy();
         mVRLibrary.onDestroy();
     }
+
+    SpinnerHelper.with(this)
+                .setData(sDisplayMode)
+                .setDefault(mVRLibrary.getDisplayMode())
+                .setClickHandler(new SpinnerHelper.ClickHandler() {
+                    @Override
+                    public void onSpinnerClicked(int index, int key, String value) {
+                        mVRLibrary.switchDisplayMode(TestVideoActivity.this, key);
+                    }
+                })
+                .init(R.id.spinner_display);
+
+    SpinnerHelper.with(this)
+                .setData(sInteractiveMode)
+                .setDefault(mVRLibrary.getInteractiveMode())
+                .setClickHandler(new SpinnerHelper.ClickHandler() {
+                    @Override
+                    public void onSpinnerClicked(int index, int key, String value) {
+                        mVRLibrary.switchInteractiveMode(TestVideoActivity.this, key);
+                    }
+                })
+                .init(R.id.spinner_interactive);
+
+    SpinnerHelper.with(this)
+                .setData(sProjectionMode)
+                .setDefault(mVRLibrary.getProjectionMode())
+                .setClickHandler(new SpinnerHelper.ClickHandler() {
+                    @Override
+                    public void onSpinnerClicked(int index, int key, String value) {
+                        mVRLibrary.switchProjectionMode(TestVideoActivity.this, key);
+                    }
+                })
+                .init(R.id.spinner_projection);
 }
 ```
 
@@ -120,3 +169,6 @@ private void initMedia() {
     }
 }
 ```
+
+## 4.开始播放
+**mPreparedListener**中收到onPrepared回调后，即可开始播放视频
